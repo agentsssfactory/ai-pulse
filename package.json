@@ -1,0 +1,13 @@
+{
+  "name": "ai-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Installable app (PWA) for daily AI news, tools, lab updates and research.",
+  "type": "module",
+  "scripts": {
+    "feed": "node scripts/build-feed.mjs",
+    "icons": "node scripts/gen-icons.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

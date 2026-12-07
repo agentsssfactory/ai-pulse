@@ -68,6 +68,7 @@ svg { width: 20px; height: 20px; flex: none; }
 .search + .top-actions { margin-left: 0; }
 @media (max-width: 560px) { .search + .top-actions { margin-left: auto; } }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); }
+a.icon-btn { text-decoration: none; }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .icon-btn.on { color: var(--accent); }
 .icon-btn .lbl { font-size: 14px; font-weight: 600; }

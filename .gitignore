@@ -2,3 +2,8 @@ node_modules/
 _site/
 data/
 .claude/
+desktop/dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

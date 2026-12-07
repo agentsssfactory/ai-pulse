@@ -1,5 +1,5 @@
 // AI Pulse service worker: app shell works offline, the feed is network-first.
-const VERSION = 'aip-v1';
+const VERSION = 'aip-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-32.png'];
 

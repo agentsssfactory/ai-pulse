@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download AI Pulse — Android & Windows</title>
+  <meta name="description" content="Download the AI Pulse app for your Android phone or Windows laptop.">
+  <link rel="icon" href="icons/favicon-32.png">
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --text:#141824; --muted:#5d6577; --line:#e3e6ee; --accent:#5b4ce6; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0d0f14; --card:#161a22; --text:#eef0f5; --muted:#9aa3b5; --line:#262c38; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width:880px; margin:0 auto; padding:32px 20px 56px; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    header img { width:48px; height:48px; border-radius:12px; }
+    h1 { font-size:28px; margin:0; }
+    .lead { color:var(--muted); margin:6px 0 28px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+    .card h2 { margin:0 0 4px; font-size:20px; }
+    .card p { margin:0 0 16px; color:var(--muted); }
+    .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:14px 16px; border-radius:12px;
+           background:var(--accent); color:#fff; font-weight:700; text-decoration:none; }
+    .btn:hover { filter:brightness(1.08); }
+    ol { margin:16px 0 0; padding-left:20px; color:var(--muted); font-size:14.5px; }
+    ol li { margin:4px 0; }
+    .note { margin-top:28px; font-size:14px; color:var(--muted); }
+    a.back { color:var(--accent); font-weight:600; text-decoration:none; }
+    .rec { display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,transparent);
+           padding:2px 8px; border-radius:99px; margin-bottom:8px; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a class="back" href="./">← Back to AI Pulse</a></p>
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <h1>Get the AI Pulse app</h1>
+  </header>
+  <p class="lead">Daily AI news, new tools, lab updates and research. Same stories, saves and sharing as the website, in its own app.</p>
+
+  <div class="grid">
+    <section class="card" id="android">
+      <span class="rec" id="recA" hidden>For this device</span>
+      <h2>Android phone</h2>
+      <p>APK file · about 1 MB</p>
+      <a class="btn" href="https://github.com/agentsssfactory/ai-pulse/releases/latest/download/AI-Pulse.apk">Download for Android</a>
+      <ol>
+        <li>Tap the button and open the downloaded <b>AI-Pulse.apk</b>.</li>
+        <li>If Android asks, allow your browser to <b>install unknown apps</b>.</li>
+        <li>Tap <b>Install</b>. AI Pulse appears with your other apps.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="windows">
+      <span class="rec" id="recW" hidden>For this device</span>
+      <h2>Windows laptop / PC</h2>
+      <p>Installer · about 120 MB</p>
+      <a class="btn" href="https://github.com/agentsssfactory/ai-pulse/releases/latest/download/AI-Pulse-Setup.exe">Download for Windows</a>
+      <ol>
+        <li>Run <b>AI-Pulse-Setup.exe</b>.</li>
+        <li>If Windows shows "Windows protected your PC", click <b>More info → Run anyway</b> (the app isn't code-signed).</li>
+        <li>Open AI Pulse from the Start menu or desktop shortcut.</li>
+      </ol>
+    </section>
+  </div>
+
+  <p class="note">
+    The apps load the latest stories from this site, so they stay up to date without reinstalling.
+    Prefer not to install a file? Open this site in Chrome or Edge and use <b>Install app</b> from the browser menu.
+  </p>
+</main>
+<script>
+  // Highlight the download that fits the visitor's device
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) document.getElementById('recA').hidden = false;
+  else if (/Windows/i.test(ua)) document.getElementById('recW').hidden = false;
+</script>
+</body>
+</html>

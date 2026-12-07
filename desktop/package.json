@@ -1,0 +1,38 @@
+{
+  "name": "ai-pulse-desktop",
+  "productName": "AI Pulse",
+  "version": "1.0.0",
+  "description": "AI Pulse desktop app: daily AI news, tools, lab updates and research.",
+  "author": "AI Pulse",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "io.github.agentsssfactory.aipulse",
+    "productName": "AI Pulse",
+    "files": [
+      "main.js",
+      "icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AI Pulse",
+      "artifactName": "AI-Pulse-Setup.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

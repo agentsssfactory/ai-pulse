@@ -1,0 +1,90 @@
+# Builds the downloadable apps and publishes them on the "Releases" page:
+#   AI-Pulse.apk        (Android)
+#   AI-Pulse-Setup.exe  (Windows)
+# Download links that always point at the newest build:
+#   https://github.com/agentsssfactory/ai-pulse/releases/latest/download/AI-Pulse.apk
+#   https://github.com/agentsssfactory/ai-pulse/releases/latest/download/AI-Pulse-Setup.exe
+name: Build apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'desktop/**', '.github/workflows/apps.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      # Keep the same signing key between builds so a new APK installs over the old one
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: aipulse-android-debug-keystore
+      - name: Build APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk AI-Pulse.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: AI-Pulse.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: desktop/dist/AI-Pulse-Setup.exe
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apps
+          name: AI Pulse apps
+          make_latest: true
+          files: |
+            out/AI-Pulse.apk
+            out/AI-Pulse-Setup.exe
+          body: |
+            Download AI Pulse:
+            - **Android:** AI-Pulse.apk — open it on your phone and tap Install (allow "install unknown apps" if asked).
+            - **Windows:** AI-Pulse-Setup.exe — run it; if SmartScreen appears, click More info → Run anyway.
+
+            Both apps load the live site, so the stories stay up to date without reinstalling.
+            Build ${{ github.run_number }} from ${{ github.sha }}.

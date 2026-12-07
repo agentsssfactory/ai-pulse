@@ -1,6 +1,11 @@
 /* AI Pulse — daily AI news, tools, lab updates and research. Vanilla JS, no build step. */
 (() => {
   'use strict';
+  // Set by the downloadable Android app (WebView bridge); undefined in a normal browser
+  const NATIVE = window.AIPulseNative || null;
+  // True inside the downloaded Android / Windows apps (they add "AIPulseApp" to the user agent)
+  const IN_APP = /AIPulseApp/.test(navigator.userAgent);
+
   const $ = (s) => document.querySelector(s);
   const CAT = { news: 'News', tools: 'AI Tool', labs: 'Lab Update', research: 'Research' };
   const TAB_TITLE = { all: 'Top stories', news: 'AI News', tools: 'New AI Tools', labs: 'Lab Updates', research: 'Research', saved: 'Saved for later' };
@@ -227,6 +232,8 @@
   async function share(id) {
     const it = byId(id); if (!it) return;
     const data = { title: it.title, text: `${it.title} — via ${it.source}`, url: it.link };
+    // Inside the Android app: hand off to Android's own share menu
+    if (NATIVE) { NATIVE.share(data.title, data.text, data.url); return; }
     // Phones (and Windows/Chrome) get the system share sheet: WhatsApp, Telegram, Gmail, etc.
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -256,6 +263,9 @@
   function closeShareSheet() { $('#shareSheet').hidden = true; $('#sheetBackdrop').hidden = true; }
 
   function exportSaved() {
+    const json = JSON.stringify({ app: 'ai-pulse', exported: new Date().toISOString(), saved: Object.values(state.saved) }, null, 1);
+    // Android app: share the backup (Drive, Gmail, WhatsApp…) because a WebView cannot download files
+    if (NATIVE && NATIVE.shareFile) { NATIVE.shareFile(`ai-pulse-saved-${new Date().toISOString().slice(0, 10)}.json`, json); return; }
     const blob = new Blob([JSON.stringify({ app: 'ai-pulse', exported: new Date().toISOString(), saved: Object.values(state.saved) }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `ai-pulse-saved-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -326,7 +336,7 @@
     const it = byId($('#shareSheet').dataset.id); if (!it) return;
     const a = e.target.closest('[data-sact]')?.dataset.sact;
     if (a === 'copy') { await copy(it.link); closeShareSheet(); }
-    else if (a === 'native') { closeShareSheet(); try { await navigator.share({ title: it.title, text: it.title, url: it.link }); } catch { /* cancelled */ } }
+    else if (a === 'native') { closeShareSheet(); if (NATIVE) { NATIVE.share(it.title, it.title, it.link); return; } try { await navigator.share({ title: it.title, text: it.title, url: it.link }); } catch { /* cancelled */ } }
     else if (e.target.closest('a')) setTimeout(closeShareSheet, 150);
   });
   document.addEventListener('keydown', (e) => {
@@ -356,9 +366,12 @@
     const t = dark ? 'light' : 'dark'; store.set('theme', t); applyTheme(t);
   });
 
+  // "Get app" download link: hidden inside the downloaded apps themselves
+  if (IN_APP) { const g = $('#getAppBtn'); if (g) g.hidden = true; }
+
   // install (Android Chrome, desktop Chrome/Edge)
   let installEvt = null;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (!IN_APP) $('#installBtn').hidden = false; });
   $('#installBtn').addEventListener('click', async () => {
     if (!installEvt) return; installEvt.prompt();
     await installEvt.userChoice.catch(() => null); installEvt = null; $('#installBtn').hidden = true;
